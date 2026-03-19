@@ -25,10 +25,11 @@ const createLog = async (req, res) => {
 // Get All Logs
 const getLogs = async (req, res) => {
   try {
-    const { level, service, keyword, startTime, endTime } = req.query;
+    const { level, service, keyword, startTime, endTime, page = 1, limit = 10 } = req.query;
 
     let filter = {};
 
+    // Filters
     if (level) filter.level = level;
     if (service) filter.service = service;
 
@@ -46,10 +47,26 @@ const getLogs = async (req, res) => {
       };
     }
 
-    const logs = await Log.find(filter).sort({ timestamp: -1 });
+    // Convert page & limit to numbers
+    const pageNumber = parseInt(page);
+    const limitNumber = parseInt(limit);
+
+    const skip = (pageNumber - 1) * limitNumber;
+
+    // Query with pagination
+    const logs = await Log.find(filter)
+      .sort({ timestamp: -1 })
+      .skip(skip)
+      .limit(limitNumber);
+
+    // Total count (for frontend pagination)
+    const totalLogs = await Log.countDocuments(filter);
 
     res.json({
       success: true,
+      page: pageNumber,
+      totalPages: Math.ceil(totalLogs / limitNumber),
+      totalLogs,
       data: logs,
     });
   } catch (err) {

@@ -18,6 +18,8 @@ const sendEmail = async (service, count) => {
   });
 };
 
+let lastAlertTime = 0; 
+
 const checkErrorThreshold = async (log) => {
   if (log.level !== "error") return;
 
@@ -28,7 +30,7 @@ const checkErrorThreshold = async (log) => {
     service: log.service,
     timestamp: { $gte: oneMinuteAgo },
   });
-  let lastAlertTime = 0;
+  
 
   if (errorCount >= 10 && Date.now() - lastAlertTime > 60000) {
     console.log("🚨 ALERT: Too many errors!");

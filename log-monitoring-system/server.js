@@ -1,14 +1,27 @@
-const dotenv = require("dotenv");
+const express = require("express");
+const passport = require("./config/passport");
 const connectDB = require("./config/db");
-const app = require("./app");
+require("dotenv").config();
 
-dotenv.config();
+const authRoutes = require("./routes/auth");
+const logRoutes = require("./routes/logRoutes");
 
-// Connect DB
+const app = express();
+
+// middleware
+app.use(express.json());
+app.use(passport.initialize());
+
+// routes
+app.use("/auth", authRoutes);
+app.use("/api/logs", logRoutes);
+
+app.get("/", (req, res) => {
+  res.send("API running...");
+});
+
+// D
 connectDB();
 
-const PORT = process.env.PORT || 5000;
-
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-});
+// server
+app.listen(3000, () => console.log("Server running on port 3000"));

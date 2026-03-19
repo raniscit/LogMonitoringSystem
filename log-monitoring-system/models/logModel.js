@@ -17,6 +17,7 @@ const logSchema = new mongoose.Schema({
   timestamp: {
     type: Date,
     default: Date.now,
+    expires: 60 * 60 * 24 * 7   //7 days in seconds
   },
 });
 
