@@ -5,6 +5,7 @@ require("dotenv").config();
 
 const authRoutes = require("./routes/auth");
 const logRoutes = require("./routes/logRoutes");
+const anomalyRoutes = require("./routes/anomaly");
 
 const app = express();
 
@@ -15,6 +16,7 @@ app.use(passport.initialize());
 // routes
 app.use("/auth", authRoutes);
 app.use("/api/logs", logRoutes);
+app.use("/api/anomalies", anomalyRoutes);
 
 app.get("/", (req, res) => {
   res.send("API running...");
