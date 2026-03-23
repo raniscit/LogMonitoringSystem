@@ -96,4 +96,39 @@ const getLogs = async (req, res) => {
   }
 };
 
-module.exports = { createLog, getLogs };
+const getStats = async (req, res) => {
+  try {
+    const logs = await Log.find();
+
+    let level = { error: 0, warning: 0, info: 0 };
+    let service = {};
+    let timeline = {};
+
+    logs.forEach((log) => {
+      const lvl = log.level?.toLowerCase() || "info";
+
+      // level
+      if (lvl === "error") level.error++;
+      else if (lvl === "warning") level.warning++;
+      else level.info++;
+
+      // service
+      const svc = log.service || "general";
+      service[svc] = (service[svc] || 0) + 1;
+
+      // timeline
+      const timeKey = new Date(log.timestamp)
+        .toISOString()
+        .slice(11, 16);
+
+      timeline[timeKey] = (timeline[timeKey] || 0) + 1;
+    });
+
+    res.json({ level, service, timeline });
+
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
+module.exports = { createLog, getLogs, getStats };
