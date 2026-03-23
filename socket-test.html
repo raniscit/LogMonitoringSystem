@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Socket Test</title>
+</head>
+<body>
+  <h2>Socket.IO Test</h2>
+
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+  <script>
+    const socket = io("http://localhost:3000");
+
+    // socket.on("connect", () => {
+    //   console.log("Connected:", socket.id);
+    // });
+
+    socket.on("log_update", (data) => {
+      console.log("LOG UPDATE:", data);
+    });
+
+    socket.on("stats", (data) => {
+      console.log("STATS:", data);
+    });
+
+    socket.on("status", (data) => {
+      console.log("STATUS:", data);
+    });
+  </script>
+</body>
+</html>

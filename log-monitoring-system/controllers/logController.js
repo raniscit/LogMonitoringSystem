@@ -1,22 +1,44 @@
 const Log = require("../models/logModel");
 const { checkErrorThreshold } = require("../services/alertService");
+const { logToFile } = require("../utils/logger.js")
 
 const createLog = async (req, res) => {
   try {
 
-    if (!req.body.message) {
-      return res.status(400).json({ error: "Message is required" });
+    const io = req.app.get("io");
+
+    if (!req.body.message || req.body.message.length < 3) {
+      return res.status(400).json({ error: "Invalid message" });
     }
 
-    const log = await Log.create({
-      message: req.body.message,
-      level: req.body.level || "info"
-    });
 
-    // ALERT CHECK
+    const allowedLevels = ["info", "warning", "error"];
+
+    if (req.body.level && !allowedLevels.includes(req.body.level.toLowerCase())) {
+      return res.status(400).json({ error: "Invalid log level" });
+    }
+
+
+    const logData = {
+      message: req.body.message,
+      level: req.body.level || "info",
+      service: req.body.service || "general",
+      timestamp: new Date()
+    };
+
+
+    // ✅ save to DB
+    const log = await Log.create(logData);
+
+    // ✅ write to file + emit real-time events
+    logToFile(log, io);
+
+
+    // ✅ ALERT CHECK (email / threshold logic)
     await checkErrorThreshold(log);
 
     res.status(201).json({ data: log });
+
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
